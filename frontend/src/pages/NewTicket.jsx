@@ -1,19 +1,21 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../layouts/DashboardLayout";
+import api from "../services/api";
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500";
 
 function NewTicket() {
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSuccess(false);
 
     if (title.trim().length < 5) {
       setError("Title must be at least 5 characters.");
@@ -29,12 +31,20 @@ function NewTicket() {
     }
 
     setError("");
-    // TEMPORARY: in Phase 3 this becomes an Axios POST to the backend
-    console.log("Ticket submitted:", { title, category, description });
-    setSuccess(true);
-    setTitle("");
-    setCategory("");
-    setDescription("");
+    setSubmitting(true);
+
+    try {
+      const res = await api.post("/tickets", {
+        title: title.trim(),
+        category,
+        description: description.trim(),
+      });
+      navigate(`/tickets/${res.data._id}`);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to create ticket");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -47,11 +57,6 @@ function NewTicket() {
       >
         {error && (
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-        )}
-        {success && (
-          <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
-            Ticket submitted (not saved yet; saving comes in Phase 3).
-          </p>
         )}
 
         <div>
@@ -94,9 +99,10 @@ function NewTicket() {
 
         <button
           type="submit"
-          className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          disabled={submitting}
+          className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
         >
-          Submit Ticket
+          {submitting ? "Submitting..." : "Submit Ticket"}
         </button>
       </form>
     </DashboardLayout>

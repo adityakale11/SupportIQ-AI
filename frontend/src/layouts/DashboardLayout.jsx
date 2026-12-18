@@ -1,23 +1,34 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const links = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/tickets", label: "Tickets" },
   { to: "/tickets/new", label: "New Ticket" },
+  { to: "/knowledge", label: "Knowledge Base" },
 ];
 
 function DashboardLayout({ children }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    logout();
     navigate("/login");
   };
 
   return (
     <div className="flex min-h-screen bg-gray-50">
+      {/* Mobile backdrop */}
+      {open && (
+        <div
+          className="fixed inset-0 z-20 bg-black/30 md:hidden"
+          onClick={() => setOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-30 w-60 transform border-r border-gray-200 bg-white p-5 transition-transform md:static md:translate-x-0 ${
@@ -54,7 +65,16 @@ function DashboardLayout({ children }) {
           >
             Menu
           </button>
-          <span className="hidden text-sm text-gray-500 md:block">Welcome back</span>
+          <div className="hidden items-center gap-2 text-sm text-gray-600 md:flex">
+            <span>
+              Welcome, <strong className="text-gray-900">{user?.name || "User"}</strong>
+            </span>
+            {user?.role && (
+              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium capitalize text-blue-700">
+                {user.role}
+              </span>
+            )}
+          </div>
           <button
             onClick={handleLogout}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
