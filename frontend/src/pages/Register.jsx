@@ -68,7 +68,7 @@ function Register() {
             name="name"
             value={form.name}
             onChange={handleChange}
-            placeholder="Aditya Kale"
+            placeholder="user name"
             error={errors.name}
           />
           <InputField
